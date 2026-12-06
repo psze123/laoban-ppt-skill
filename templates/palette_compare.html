@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>实景背景配色方案对比</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", var(--font-sans, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    background: transparent;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+  }
+  .card {
+    position: relative;
+    border-radius: var(--radius, 8px);
+    overflow: hidden;
+    border: 1px solid var(--border, rgba(255,255,255,0.14));
+  }
+  .tag-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--card, #111827);
+    border-bottom: 1px solid var(--border, rgba(255,255,255,0.12));
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-surface, rgba(59,130,246,0.18));
+    color: var(--accent, #93c5fd);
+  }
+  .slide {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-image: url("{{BG_IMAGE_PATH}}");
+    background-size: cover;
+    background-position: center;
+    padding: 16px 18px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .slide-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    margin-bottom: 6px;
+  }
+  .bullet {
+    font-size: 11px;
+    line-height: 1.48;
+    margin-bottom: 4px;
+  }
+  .mini-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    font-size: 10px;
+  }
+  .mini-tbl th, .mini-tbl td {
+    padding: 4px 5px;
+    text-align: left;
+  }
+  .footer {
+    font-size: 8.5px;
+    opacity: 0.92;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .swatches {
+    display: flex;
+    gap: 6px;
+    padding: 7px 12px;
+    background: var(--card, #111827);
+    border-top: 1px solid var(--border, rgba(255,255,255,0.1));
+    font-size: 10.5px;
+    color: var(--muted-foreground, #9ca3af);
+    align-items: center;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(255,255,255,0.28);
+    vertical-align: -1px;
+    margin-right: 3px;
+  }
+
+  /* 方案 A：纯白冷银 + 柔玫瑰（默认推荐） */
+  .scheme-a .slide-title { color: #FFFFFF; }
+  .scheme-a .bullet { color: #DCE4EE; }
+  .scheme-a .em { color: #FFFFFF; font-weight: 700; }
+  .scheme-a .alert { color: #F2A7AD; font-weight: 700; }
+  .scheme-a .mini-tbl thead tr { border-top: 1.4px solid #CBD5E1; border-bottom: 0.8px solid #CBD5E1; }
+  .scheme-a .mini-tbl th { color: #FFFFFF; }
+  .scheme-a .mini-tbl td { color: #DCE4EE; border-bottom: 0.4px solid rgba(180,194,212,0.38); }
+  .scheme-a .mini-tbl tbody tr:last-child td { border-bottom: 1.4px solid #CBD5E1; }
+  .scheme-a .footer { color: #B4C2D4; }
+
+  /* 方案 B：冰雾蓝白 + 浅珊瑚 */
+  .scheme-b .slide-title { color: #F8FAFC; }
+  .scheme-b .bullet { color: #CBD5E1; }
+  .scheme-b .em { color: #93C5FD; font-weight: 700; }
+  .scheme-b .alert { color: #FCA5A5; font-weight: 700; }
+  .scheme-b .mini-tbl thead tr { border-top: 1.4px solid #93C5FD; border-bottom: 0.8px solid #93C5FD; background: rgba(30,58,138,0.26); }
+  .scheme-b .mini-tbl th { color: #F8FAFC; }
+  .scheme-b .mini-tbl td { color: #E2E8F0; border-bottom: 0.4px solid rgba(147,197,253,0.3); }
+  .scheme-b .mini-tbl tbody tr:last-child td { border-bottom: 1.4px solid #93C5FD; }
+  .scheme-b .footer { color: #94A3B8; }
+
+  /* 方案 C：月光银白 + 淡青灰 */
+  .scheme-c .slide-title { color: #F1F5F9; }
+  .scheme-c .bullet { color: #D1D5DB; }
+  .scheme-c .em { color: #A7F3D0; font-weight: 700; }
+  .scheme-c .alert { color: #FDE68A; font-weight: 700; }
+  .scheme-c .mini-tbl thead tr { border-top: 1.4px solid #94A3B8; border-bottom: 0.8px solid #94A3B8; }
+  .scheme-c .mini-tbl th { color: #F1F5F9; }
+  .scheme-c .mini-tbl td { color: #D1D5DB; border-bottom: 0.4px solid rgba(148,163,184,0.35); }
+  .scheme-c .mini-tbl tbody tr:last-child td { border-bottom: 1.4px solid #94A3B8; }
+  .scheme-c .footer { color: #9CA3AF; }
+
+  /* 方案 D：极简高对比白灰 */
+  .scheme-d .slide-title { color: #FFFFFF; }
+  .scheme-d .bullet { color: #E5E7EB; }
+  .scheme-d .em { color: #FFFFFF; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+  .scheme-d .alert { color: #F5B7B1; font-weight: 700; }
+  .scheme-d .mini-tbl thead tr { border-top: 1.5px solid #FFFFFF; border-bottom: 0.8px solid #E5E7EB; background: rgba(15,23,42,0.45); }
+  .scheme-d .mini-tbl th { color: #FFFFFF; }
+  .scheme-d .mini-tbl td { color: #E5E7EB; border-bottom: 0.4px solid rgba(229,231,235,0.3); }
+  .scheme-d .mini-tbl tbody tr:last-child td { border-bottom: 1.5px solid #FFFFFF; }
+  .scheme-d .footer { color: #CBD5E1; }
+
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="card scheme-a">
+    <div class="tag-bar"><span>方案 A｜纯白冷银 + 柔玫瑰</span><span class="badge">默认推荐</span></div>
+    <div class="slide">
+      <div>
+        <div class="slide-title">全关节镜下肌肉滑移推进术临床疗效对比</div>
+        <div class="bullet">• <span class="em">解剖减张</span>：松解起点后向足印外侧平移，保留原位肌腱。</div>
+        <div class="bullet">• <span class="alert">证据局限</span>：统计功效仅 0.112，无显著差异不等于疗效相同。</div>
+        <table class="mini-tbl">
+          <thead><tr><th>研究队列</th><th>样本量</th><th>再撕裂率</th></tr></thead>
+          <tbody>
+            <tr><td>Gupta 等，2024</td><td>43 肩</td><td>9.3% (4/43)</td></tr>
+            <tr><td>Oh 等，2024</td><td>29 vs 33 肩</td><td><span class="alert">31.0%</span> vs 21.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">GUPTA A, et al[J]. Arthroscopy, 2024, 40(5): 1412-1420; OH J H, et al[J]. Am J Sports Med, 2024, 52(3): 712-721.</div>
+    </div>
+    <div class="swatches">
+      <span><i class="dot" style="background:#FFFFFF"></i>#FFFFFF</span>
+      <span><i class="dot" style="background:#DCE4EE"></i>#DCE4EE</span>
+      <span><i class="dot" style="background:#B4C2D4"></i>#B4C2D4</span>
+      <span><i class="dot" style="background:#F2A7AD"></i>#F2A7AD</span>
+    </div>
+  </div>
+
+  <div class="card scheme-b">
+    <div class="tag-bar"><span>方案 B｜冰雾蓝白 + 浅珊瑚</span></div>
+    <div class="slide">
+      <div>
+        <div class="slide-title">全关节镜下肌肉滑移推进术临床疗效对比</div>
+        <div class="bullet">• <span class="em">解剖减张</span>：松解起点后向足印外侧平移，保留原位肌腱。</div>
+        <div class="bullet">• <span class="alert">证据局限</span>：统计功效仅 0.112，无显著差异不等于疗效相同。</div>
+        <table class="mini-tbl">
+          <thead><tr><th>研究队列</th><th>样本量</th><th>再撕裂率</th></tr></thead>
+          <tbody>
+            <tr><td>Gupta 等，2024</td><td>43 肩</td><td>9.3% (4/43)</td></tr>
+            <tr><td>Oh 等，2024</td><td>29 vs 33 肩</td><td><span class="alert">31.0%</span> vs 21.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">GUPTA A, et al[J]. Arthroscopy, 2024, 40(5): 1412-1420; OH J H, et al[J]. Am J Sports Med, 2024, 52(3): 712-721.</div>
+    </div>
+    <div class="swatches">
+      <span><i class="dot" style="background:#F8FAFC"></i>#F8FAFC</span>
+      <span><i class="dot" style="background:#93C5FD"></i>#93C5FD</span>
+      <span><i class="dot" style="background:#CBD5E1"></i>#CBD5E1</span>
+      <span><i class="dot" style="background:#FCA5A5"></i>#FCA5A5</span>
+    </div>
+  </div>
+
+  <div class="card scheme-c">
+    <div class="tag-bar"><span>方案 C｜月光银白 + 浅薄荷</span></div>
+    <div class="slide">
+      <div>
+        <div class="slide-title">全关节镜下肌肉滑移推进术临床疗效对比</div>
+        <div class="bullet">• <span class="em">解剖减张</span>：松解起点后向足印外侧平移，保留原位肌腱。</div>
+        <div class="bullet">• <span class="alert">证据局限</span>：统计功效仅 0.112，无显著差异不等于疗效相同。</div>
+        <table class="mini-tbl">
+          <thead><tr><th>研究队列</th><th>样本量</th><th>再撕裂率</th></tr></thead>
+          <tbody>
+            <tr><td>Gupta 等，2024</td><td>43 肩</td><td>9.3% (4/43)</td></tr>
+            <tr><td>Oh 等，2024</td><td>29 vs 33 肩</td><td><span class="alert">31.0%</span> vs 21.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">GUPTA A, et al[J]. Arthroscopy, 2024, 40(5): 1412-1420; OH J H, et al[J]. Am J Sports Med, 2024, 52(3): 712-721.</div>
+    </div>
+    <div class="swatches">
+      <span><i class="dot" style="background:#F1F5F9"></i>#F1F5F9</span>
+      <span><i class="dot" style="background:#A7F3D0"></i>#A7F3D0</span>
+      <span><i class="dot" style="background:#D1D5DB"></i>#D1D5DB</span>
+      <span><i class="dot" style="background:#FDE68A"></i>#FDE68A</span>
+    </div>
+  </div>
+
+  <div class="card scheme-d">
+    <div class="tag-bar"><span>方案 D｜深底半透表头高对比</span></div>
+    <div class="slide">
+      <div>
+        <div class="slide-title">全关节镜下肌肉滑移推进术临床疗效对比</div>
+        <div class="bullet">• <span class="em">解剖减张</span>：松解起点后向足印外侧平移，保留原位肌腱。</div>
+        <div class="bullet">• <span class="alert">证据局限</span>：统计功效仅 0.112，无显著差异不等于疗效相同。</div>
+        <table class="mini-tbl">
+          <thead><tr><th>研究队列</th><th>样本量</th><th>再撕裂率</th></tr></thead>
+          <tbody>
+            <tr><td>Gupta 等，2024</td><td>43 肩</td><td>9.3% (4/43)</td></tr>
+            <tr><td>Oh 等，2024</td><td>29 vs 33 肩</td><td><span class="alert">31.0%</span> vs 21.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">GUPTA A, et al[J]. Arthroscopy, 2024, 40(5): 1412-1420; OH J H, et al[J]. Am J Sports Med, 2024, 52(3): 712-721.</div>
+    </div>
+    <div class="swatches">
+      <span><i class="dot" style="background:#FFFFFF"></i>#FFFFFF</span>
+      <span><i class="dot" style="background:#E5E7EB"></i>#E5E7EB</span>
+      <span><i class="dot" style="background:#0F172A"></i>#0F172A</span>
+      <span><i class="dot" style="background:#F5B7B1"></i>#F5B7B1</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

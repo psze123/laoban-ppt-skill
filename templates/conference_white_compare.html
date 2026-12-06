@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>纯白传统医学大会母版配色对比</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #1f2937;
+    background: #f1f5f9;
+    padding: 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+  }
+  .panel {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+  }
+  .label-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .rec {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8b2635;
+  }
+  .slide {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #ffffff;
+    padding: 14px 18px 10px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 5px;
+    position: relative;
+  }
+  .hdr::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: #cbd5e1;
+  }
+  .hdr-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 54px;
+    height: 2.5px;
+    z-index: 1;
+  }
+  .slide-title {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .sec-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .bullets {
+    margin-top: 8px;
+  }
+  .bullet {
+    font-size: 10.8px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+    color: #1f2937;
+  }
+  .mini-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 7px;
+    font-size: 9.8px;
+  }
+  .mini-tbl th, .mini-tbl td {
+    padding: 4px 6px;
+    text-align: left;
+  }
+  .mini-tbl th {
+    font-weight: 700;
+  }
+  .footer {
+    font-size: 8.2px;
+    font-weight: 700;
+    color: #4b5563;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .swatches {
+    display: flex;
+    gap: 10px;
+    padding: 6px 12px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: 10.5px;
+    color: #475569;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    vertical-align: -1px;
+    margin-right: 4px;
+  }
+
+  /* 方案 A：深海蓝 + 暗绛红（经典医学大会默认） */
+  .s-classic .slide-title, .s-classic .em { color: #162D4C; font-weight: 700; }
+  .s-classic .sec-tag { color: #4A6B8A; }
+  .s-classic .hdr-bar { background: #8B2635; }
+  .s-classic .alert { color: #8B2635; font-weight: 700; }
+  .s-classic .mini-tbl thead tr { background: #162D4C; color: #FFFFFF; }
+  .s-classic .mini-tbl tbody tr:nth-child(even) { background: #F4F7FA; }
+  .s-classic .mini-tbl td { border-bottom: 0.5px solid #CBD5E1; }
+  .s-classic .mini-tbl tbody tr:last-child td { border-bottom: 1.5px solid #162D4C; }
+
+  /* 方案 B：深藏青极简三线表（短汇报） */
+  .s-white .slide-title, .s-white .em { color: #1B365D; font-weight: 700; }
+  .s-white .sec-tag { color: #1E4E79; }
+  .s-white .hdr-bar { background: #1B365D; }
+  .s-white .alert { color: #B91C1C; font-weight: 700; }
+  .s-white .mini-tbl thead tr { background: #F3F6FA; color: #1B365D; border-top: 1.5px solid #1B365D; border-bottom: 0.8px solid #1B365D; }
+  .s-white .mini-tbl td { border-bottom: 0.5px solid #D1D5DB; }
+  .s-white .mini-tbl tbody tr:last-child td { border-bottom: 1.5px solid #1B365D; }
+
+  /* 方案 C：临床墨绿 + 暗赤陶 */
+  .s-teal .slide-title, .s-teal .em { color: #134E4A; font-weight: 700; }
+  .s-teal .sec-tag { color: #3F6E6A; }
+  .s-teal .hdr-bar { background: #9A3412; }
+  .s-teal .alert { color: #9A3412; font-weight: 700; }
+  .s-teal .mini-tbl thead tr { background: #134E4A; color: #FFFFFF; }
+  .s-teal .mini-tbl tbody tr:nth-child(even) { background: #F2F7F6; }
+  .s-teal .mini-tbl td { border-bottom: 0.5px solid #CBD5E1; }
+  .s-teal .mini-tbl tbody tr:last-child td { border-bottom: 1.5px solid #134E4A; }
+
+  /* 方案 D：高对比石墨黑 + 学术红 */
+  .s-ink .slide-title, .s-ink .em { color: #111827; font-weight: 700; }
+  .s-ink .sec-tag { color: #4B5563; }
+  .s-ink .hdr-bar { background: #991B1B; }
+  .s-ink .alert { color: #991B1B; font-weight: 700; }
+  .s-ink .mini-tbl thead tr { background: #1F2937; color: #FFFFFF; }
+  .s-ink .mini-tbl tbody tr:nth-child(even) { background: #F3F4F6; }
+  .s-ink .mini-tbl td { border-bottom: 0.5px solid #D1D5DB; }
+  .s-ink .mini-tbl tbody tr:last-child td { border-bottom: 1.5px solid #111827; }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="panel s-classic">
+    <div class="label-bar"><span>方案 A｜传统大会双色（深海蓝 + 暗绛红）</span><span class="rec">≥15 min 默认</span></div>
+    <div class="slide">
+      <div>
+        <div class="hdr"><div class="slide-title">全镜下外侧韧带增强术循证疗效对比</div><div class="sec-tag">三、核心术式选择</div><div class="hdr-bar"></div></div>
+        <div class="bullets">
+          <div class="bullet">• 对<span class="em">残余韧带菲薄或高需求运动人群</span>，线带增强可提供早期力学保护。</div>
+          <div class="bullet">• 固定过紧易致<span class="alert">内翻活动受限与外侧刺激</span>，锁定前须在全活动弧复查张力。</div>
+        </div>
+        <table class="mini-tbl">
+          <thead><tr><th>研究与术式</th><th>随访时间</th><th>再发不稳 / 并发症</th></tr></thead>
+          <tbody>
+            <tr><td>常规全镜下修补</td><td>24–36 个月</td><td>功能评分显著改善，低需求人群首选</td></tr>
+            <tr><td>线带增强修补</td><td>24–60 个月</td><td>重返运动更早，<span class="alert">须防过度紧缩</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">Yoo et al., Arthrosc Tech 2016; Marciano et al., J Exp Orthop 2023; Li et al., Am J Sports Med 2024.</div>
+    </div>
+    <div class="swatches">
+      <span><i class="dot" style="background:#162D4C"></i>#162D4C</span>
+      <span><i class="dot" style="background:#8B2635"></i>#8B2635</span>
+      <span><i class="dot" style="background:#4A6B8A"></i>#4A6B8A</span>
+      <span><i class="dot" style="background:#F4F7FA"></i>#F4F7FA</span>
+    </div>
+  </div>
+
+  <div class="panel s-white">
+    <div class="label-bar"><span>方案 B｜深藏青极致极简三线表</span><span>&lt;15 min 短汇报</span></div>
+    <div class="slide">
+      <div>
+        <div class="hdr"><div class="slide-title">全镜下外侧韧带增强术循证疗效对比</div><div class="sec-tag">三、核心术式选择</div><div class="hdr-bar"></div></div>
+        <div class="bullets">
+          <div class="bullet">• 对<span class="em">残余韧带菲薄或高需求运动人群</span>，线带增强可提供早期力学保护。</div>
+          <div class="bullet">• 固定过紧易致<span class="alert">内翻活动受限与外侧刺激</span>，锁定前须在全活动弧复查张力。</div>
+        </div>
+        <table class="mini-tbl">
+          <thead><tr><th>研究与术式</th><th>随访时间</th><th>再发不稳 / 并发症</th></tr></thead>
+          <tbody>
+            <tr><td>常规全镜下修补</td><td>24–36 个月</td><td>功能评分显著改善，低需求人群首选</td></tr>
+            <tr><td>线带增强修补</td><td>24–60 个月</td><td>重返运动更早，<span class="alert">须防过度紧缩</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">Yoo et al., Arthrosc Tech 2016; Marciano et al., J Exp Orthop 2023; Li et al., Am J Sports Med 2024.</div>
+    </div>
+    <div class="swatches">
+      <span><i class="dot" style="background:#1B365D"></i>#1B365D</span>
+      <span><i class="dot" style="background:#B91C1C"></i>#B91C1C</span>
+      <span><i class="dot" style="background:#F3F6FA"></i>#F3F6FA</span>
+    </div>
+  </div>
+
+  <div class="panel s-teal">
+    <div class="label-bar"><span>方案 C｜临床墨绿 + 暗赤陶</span><span>可选风格</span></div>
+    <div class="slide">
+      <div>
+        <div class="hdr"><div class="slide-title">全镜下外侧韧带增强术循证疗效对比</div><div class="sec-tag">三、核心术式选择</div><div class="hdr-bar"></div></div>
+        <div class="bullets">
+          <div class="bullet">• 对<span class="em">残余韧带菲薄或高需求运动人群</span>，线带增强可提供早期力学保护。</div>
+          <div class="bullet">• 固定过紧易致<span class="alert">内翻活动受限与外侧刺激</span>，锁定前须在全活动弧复查张力。</div>
+        </div>
+        <table class="mini-tbl">
+          <thead><tr><th>研究与术式</th><th>随访时间</th><th>再发不稳 / 并发症</th></tr></thead>
+          <tbody>
+            <tr><td>常规全镜下修补</td><td>24–36 个月</td><td>功能评分显著改善，低需求人群首选</td></tr>
+            <tr><td>线带增强修补</td><td>24–60 个月</td><td>重返运动更早，<span class="alert">须防过度紧缩</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">Yoo et al., Arthrosc Tech 2016; Marciano et al., J Exp Orthop 2023; Li et al., Am J Sports Med 2024.</div>
+    </div>
+    <div class="swatches">
+      <span><i class="dot" style="background:#134E4A"></i>#134E4A</span>
+      <span><i class="dot" style="background:#9A3412"></i>#9A3412</span>
+      <span><i class="dot" style="background:#3F6E6A"></i>#3F6E6A</span>
+      <span><i class="dot" style="background:#F2F7F6"></i>#F2F7F6</span>
+    </div>
+  </div>
+
+  <div class="panel s-ink">
+    <div class="label-bar"><span>方案 D｜石墨黑 + 学术红（高对比期刊风）</span><span>可选风格</span></div>
+    <div class="slide">
+      <div>
+        <div class="hdr"><div class="slide-title">全镜下外侧韧带增强术循证疗效对比</div><div class="sec-tag">三、核心术式选择</div><div class="hdr-bar"></div></div>
+        <div class="bullets">
+          <div class="bullet">• 对<span class="em">残余韧带菲薄或高需求运动人群</span>，线带增强可提供早期力学保护。</div>
+          <div class="bullet">• 固定过紧易致<span class="alert">内翻活动受限与外侧刺激</span>，锁定前须在全活动弧复查张力。</div>
+        </div>
+        <table class="mini-tbl">
+          <thead><tr><th>研究与术式</th><th>随访时间</th><th>再发不稳 / 并发症</th></tr></thead>
+          <tbody>
+            <tr><td>常规全镜下修补</td><td>24–36 个月</td><td>功能评分显著改善，低需求人群首选</td></tr>
+            <tr><td>线带增强修补</td><td>24–60 个月</td><td>重返运动更早，<span class="alert">须防过度紧缩</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">Yoo et al., Arthrosc Tech 2016; Marciano et al., J Exp Orthop 2023; Li et al., Am J Sports Med 2024.</div>
+    </div>
+    <div class="swatches">
+      <span><i class="dot" style="background:#111827"></i>#111827</span>
+      <span><i class="dot" style="background:#991B1B"></i>#991B1B</span>
+      <span><i class="dot" style="background:#F3F4F6"></i>#F3F4F6</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
