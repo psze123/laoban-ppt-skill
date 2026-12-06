@@ -54,7 +54,7 @@ description: >-
   3. 提取精准作者、期刊、年、卷(期)、页码/DOI 与高清插图（`>= 200 px`）页码及 `xref` 映射。
 - **开放获取（OA）医学临床图源补齐 SOP（双模型与单模型均强制执行）**：
   - 动工写 PPT 前必须先列出**逐页视觉资产清单**（标明哪些页用本地 PDF 原图、哪些页需要补充 OA 论文图），确保临床专题正文页**含图占比 ≥ 40%–55%**；除非用户明确说明“某页留白放自己病例图”，否则**既不留大面积空白框，也不退化成全文字/全表格课件**；
-  - 缺解剖图、体表入路划线、尸体安全区、负重位 X 线、MRI、关节镜照片或森林图时，**直接运行内置脚本 [fetch_oa_figures.py](./scripts/fetch_oa_figures.py)** 一键经 Europe PMC 检索 OA 文献、下载校验 `%PDF-` 全文并批量导出高清插图与 `figures_contact_sheet.jpg` 缩略图供挑选（例如：`python scripts/fetch_oa_figures.py "chronic ankle instability arthroscopic repair" --out-dir _ppt_build/oa_sources --limit 4`）；
+  - 缺解剖图、体表入路划线、尸体安全区、负重位 X 线、MRI、关节镜照片或森林图时，**直接运行内置脚本 [fetch_oa_figures.py](./scripts/fetch_oa_figures.py)** 一键经 **NCBI E-utilities → OpenAlex → Europe PMC 三级自动容灾检索** OA 文献，直接从 NCBI 官方 AWS 开放数据桶（`pmc-oa-opendata`）下载校验 `%PDF-` 全文并批量导出期刊原版高清插图与 `figures_contact_sheet.jpg` 缩略图供挑选（例如：`python scripts/fetch_oa_figures.py "chronic ankle instability arthroscopic repair" --out-dir _ppt_build/oa_sources --limit 4`）；
   - 优先采用 *Arthroscopy Techniques*、*Orthop J Sports Med*、*J Orthop Surg Res*、*KSSTA* OA、*Br Med Bull* 等期刊高质量原图，归档至文献原文文件夹并自动绑定页脚引文；
   - **断网/沙箱兜底铁律**：若终端环境无公网导致 `fetch_oa_figures.py` 返回 `[NETWORK-BLOCKED]` 且本地无足够配图，**必须明确向用户说明本环境无法联网抓图并列出具体缺图清单**，严禁静默交付纯文字幻灯片。
 - **用户提供 `.pptx` 背景模板**：运行 [inspect_template.py](./scripts/inspect_template.py) 提取母版底图与尺寸；若为星空/纹理等深色复杂背景，自动生成边缘保星辉、中央阅读区柔化降噪的 `bg_velvet.png`。
