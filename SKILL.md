@@ -38,7 +38,7 @@ description: >-
 | **页眉与页码** | **全档位默认不生成右下角页码**（避免与底部文献页脚冲突）；短汇报（<15 min）同时不生成左上角小眉题（Kicker）；专题讲座（≥15 min）仅在右上角单列当前章节名（`13–14 pt`） | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
 | **封面与末页** | 封面居中大号主标题（专题讲座可附极简副标题或章节导览，严禁占位符与花哨卡片）；末页标题 `核心要点`，3 条结论垂直居中（无底部文献墙、无客套致谢） | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
 | **正文重点加粗** | **默认必选**：每条 ≥15 字正文要点须用 `**核心词/临界值/关键结论**` 标出 **1–2 处句内锚点**（白底自动加深为主色，单句加粗 ≤35%，严禁“四字标签+冒号”AI 排比）；并发症/警示阈值可用 `!!警示!!` 暗绛红加粗 | [clinical-copywriting.md](./references/clinical-copywriting.md) |
-| **图件与图表策略** | **期刊原图优先 + 小数据转原生表格**：**严禁**用 `matplotlib` 手写医学解剖/手术入路/骨道简笔画；2–4 组数据对比柱状图一律转 PowerPoint 原生实色表头表格；`matplotlib` 仅限无原图且维度高的连续统计图（如 KM 曲线、多时间点轨迹） | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
+| **图件与配图覆盖率** | **期刊原图优先 + 配图占比硬指标**：医学/临床专题正文页**含真实原图/影像占比默认 ≥ 40%–55%**（解剖、影像、分型、手术入路/镜下操作、典型病例、森林图页**必须配图**）；严禁用 `matplotlib` 手写解剖简笔画；2–4 组数据对比柱状图转原生实色表头表格；严禁在无图时悄悄退化成“全文字+全表格” | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
 | **参考文献页脚** | **GB/T 7714-2015** 或按需切换国际会议短引；支持**微软雅黑加粗**（`yahei_bold=True`，大屏投影更清晰）与宽度自适应缩字（`6.2–8.5 pt`），严格单行不折行，且页内引用作者与页脚 100% 一致 | [citation-styles.md](./references/citation-styles.md) |
 | **术语与缩写** | **正文、表格、流程图与图表尽量使用中文全称**，减少晦涩英文缩写（保留 MRI、CT、X 线、P 值、国际公认量表/分型名） | [clinical-copywriting.md](./references/clinical-copywriting.md) |
 | **讲者备注与演讲稿** | 每页备注纯自然口语化讲稿（含过渡语与配时，严禁工程元数据）；定稿可按 `220–230 字/分钟` 生成配套人味 Word 演讲稿 | [clinical-copywriting.md](./references/clinical-copywriting.md) |
@@ -52,10 +52,11 @@ description: >-
   1. MD5 去重与相似标题排查（揪出下错/重复副本）；
   2. 识别疑似无关文件并提醒用户剔除；
   3. 提取精准作者、期刊、年、卷(期)、页码/DOI 与高清插图（`>= 200 px`）页码及 `xref` 映射。
-- **开放获取（OA）医学临床图源补齐 SOP**：
-  - 除非用户明确说明“某页留白放我自己科室的病例图”，否则**不要留下大面积空白占位框**；
-  - 解剖插图、体表入路划线、尸体安全区、负重位 X 线、MRI、关节镜照片与森林图有缺口时，主控与 Codex 均应主动在 **PubMed / EuropePMC / PMC / Unpaywall** 检索 OA 原文（优先 *Arthroscopy Techniques*、*Orthop J Sports Med*、*J Orthop Surg Res*、*KSSTA* OA、*Br Med Bull* 等）；
-  - 每篇外部下载 PDF 必须校验文件头为真实 `%PDF-` 与开源许可，使用 PyMuPDF 按 **300 dpi** 无损裁取清晰子图（严禁切掉标尺/方位标注），归档至文献原文文件夹，并自动绑定对应页脚引文。
+- **开放获取（OA）医学临床图源补齐 SOP（双模型与单模型均强制执行）**：
+  - 动工写 PPT 前必须先列出**逐页视觉资产清单**（标明哪些页用本地 PDF 原图、哪些页需要补充 OA 论文图），确保临床专题正文页**含图占比 ≥ 40%–55%**；除非用户明确说明“某页留白放自己病例图”，否则**既不留大面积空白框，也不退化成全文字/全表格课件**；
+  - 缺解剖图、体表入路划线、尸体安全区、负重位 X 线、MRI、关节镜照片或森林图时，**直接运行内置脚本 [fetch_oa_figures.py](./scripts/fetch_oa_figures.py)** 一键经 Europe PMC 检索 OA 文献、下载校验 `%PDF-` 全文并批量导出高清插图与 `figures_contact_sheet.jpg` 缩略图供挑选（例如：`python scripts/fetch_oa_figures.py "chronic ankle instability arthroscopic repair" --out-dir _ppt_build/oa_sources --limit 4`）；
+  - 优先采用 *Arthroscopy Techniques*、*Orthop J Sports Med*、*J Orthop Surg Res*、*KSSTA* OA、*Br Med Bull* 等期刊高质量原图，归档至文献原文文件夹并自动绑定页脚引文；
+  - **断网/沙箱兜底铁律**：若终端环境无公网导致 `fetch_oa_figures.py` 返回 `[NETWORK-BLOCKED]` 且本地无足够配图，**必须明确向用户说明本环境无法联网抓图并列出具体缺图清单**，严禁静默交付纯文字幻灯片。
 - **用户提供 `.pptx` 背景模板**：运行 [inspect_template.py](./scripts/inspect_template.py) 提取母版底图与尺寸；若为星空/纹理等深色复杂背景，自动生成边缘保星辉、中央阅读区柔化降噪的 `bg_velvet.png`。
 
 ### Step 2｜故事线、母版档位与配色对齐
@@ -90,7 +91,7 @@ description: >-
 - 运行 [check_de_ai.py](./scripts/check_de_ai.py)（建议 `--strict-cjk-brk`）：
   - 断言敏感 AI 词、工程日志词、提纲页码范围 `(P3–P6)` 与圆圈数字 `①②③` **0 命中**；
   - 校验全部非空 `run` 双字体 XML 100% 合规、背景类型合规、图片无非等比拉伸；
-  - 核查顶栏字号下限（`>= 12 pt`）、图文引文一致性（页内 `Author 等，图 X` 是否全部落入底部页脚）与长正文零加粗 `[EMPHASIS]` 提示。
+  - 核查顶栏字号下限（`>= 12 pt`）、图文引文一致性（页内 `Author 等，图 X` 是否全部落入底部页脚）、长正文零加粗 `[EMPHASIS]` 提示，以及视觉配图覆盖率 `[LOW-VISUAL]` 告警（正文 ≥ 8 页时含图占比 `< 35%` 或连续 ≥ 4 页无图无表即预警补图）。
 
 ### Step 5｜Antigravity 逐页肉眼视觉终审与直接精修
 - 必须用 `read_file` 亲自查看全部 `preview_grid_*.jpg` 以及表格、多图、流程图、封面、提纲与章节扉页等重点单页 PNG；

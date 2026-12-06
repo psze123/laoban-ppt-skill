@@ -14,7 +14,9 @@ Checks (zero PowerPoint COM dependency):
 8. Slide-level citation consistency (verifying in-slide "Author 等 / Author et al." mentions
    appear in that slide's bottom reference footer).
 9. Advisory body-text emphasis check (flagging long body textboxes >= 60 chars with zero bold runs).
-10. Advisory scan for obscure English medical abbreviations that may warrant Chinese expansion.
+10. Visual coverage & anti-text-wall audit ([LOW-VISUAL]): flags decks with >= 8 content slides
+    when picture coverage is below 35% or >= 4 consecutive content slides lack both pictures and tables.
+11. Advisory scan for obscure English medical abbreviations that may warrant Chinese expansion.
 """
 
 from __future__ import annotations
@@ -103,6 +105,7 @@ def check_pptx(
     strict_cjk_brk: bool = False,
     allow_ai_patterns: bool = False,
     strict_all: bool = False,
+    min_picture_pct: float = 35.0,
 ) -> dict[str, Any]:
     prs = Presentation(str(pptx_path))
     slide_w_emu = int(prs.slide_width)
@@ -117,6 +120,12 @@ def check_pptx(
     tiny_header_warnings: list[dict[str, Any]] = []
     citation_mismatch_warnings: list[dict[str, Any]] = []
     emphasis_warnings: list[dict[str, Any]] = []
+    low_visual_warnings: list[str] = []
+    content_slide_count = 0
+    slides_with_picture = 0
+    slides_with_table = 0
+    cur_text_only_streak = 0
+    max_text_only_streak = 0
     missing_cjk_brk_paras = 0
     total_non_empty_paras = 0
     total_non_empty_runs = 0
@@ -239,6 +248,8 @@ def check_pptx(
 
         footer_texts: list[str] = []
         non_footer_texts: list[str] = []
+        slide_has_content_picture = False
+        slide_has_table = False
 
         for shp in iter_all_shapes(slide.shapes):
             loc = f"Slide {s_idx} ({shp.name})"
@@ -252,6 +263,7 @@ def check_pptx(
                     else:
                         non_footer_texts.append(raw)
             if shp.has_table:
+                slide_has_table = True
                 tbl = shp.table
                 for r_i, row in enumerate(tbl.rows, 1):
                     for c_i, cell in enumerate(row.cells, 1):
@@ -271,6 +283,8 @@ def check_pptx(
                         "shape": shp.name,
                         "note": "Full-canvas picture shape detected; prefer true locked <p:bg><p:bgPr><a:blipFill>",
                     })
+                else:
+                    slide_has_content_picture = True
                 blip_fill = shp._element.find(qn("p:blipFill"))
                 src_rect = blip_fill.find(qn("a:srcRect")) if blip_fill is not None else None
                 crop_vals = {}
@@ -307,6 +321,26 @@ def check_pptx(
                 except Exception:
                     pass
 
+        # Classify content slides (skip cover, outline, section dividers, closing takeaways)
+        joined_non_footer = " ".join(non_footer_texts).strip()
+        is_structural = (
+            s_idx == 1
+            or s_idx == len(prs.slides)
+            or any(k in joined_non_footer[:24] for k in ("汇报提纲", "目录", "核心要点"))
+            or (not slide_has_content_picture and not slide_has_table and len(re.sub(r"\s+", "", joined_non_footer)) <= 45)
+        )
+        if not is_structural:
+            content_slide_count += 1
+            if slide_has_content_picture:
+                slides_with_picture += 1
+            if slide_has_table:
+                slides_with_table += 1
+            if not slide_has_content_picture and not slide_has_table:
+                cur_text_only_streak += 1
+                max_text_only_streak = max(max_text_only_streak, cur_text_only_streak)
+            else:
+                cur_text_only_streak = 0
+
         # Slide-level citation consistency check
         footer_norm = _norm_ascii(" ".join(footer_texts))
         seen_missing: set[str] = set()
@@ -337,6 +371,19 @@ def check_pptx(
         if ef.exists():
             txt = ef.read_text(encoding="utf-8", errors="ignore")
             scan_text(f"ExtraFile:{ef.name}", txt, check_abbrev=False, check_ai_patterns=False)
+
+    picture_coverage_pct = (
+        round(100.0 * slides_with_picture / content_slide_count, 1) if content_slide_count else 0.0
+    )
+    if content_slide_count >= 8 and picture_coverage_pct < min_picture_pct:
+        low_visual_warnings.append(
+            f"Picture coverage is {slides_with_picture}/{content_slide_count} ({picture_coverage_pct}%), "
+            f"below recommended {min_picture_pct:.0f}%. Run scripts/fetch_oa_figures.py to source real clinical/journal figures."
+        )
+    if max_text_only_streak >= 4:
+        low_visual_warnings.append(
+            f"Found {max_text_only_streak} consecutive text-only content slides without pictures or tables."
+        )
 
     hard_fail = (
         len(sensitive_hits) > 0
@@ -369,6 +416,14 @@ def check_pptx(
         "citation_mismatch_warnings": citation_mismatch_warnings[:25],
         "emphasis_warnings_count": len(emphasis_warnings),
         "emphasis_warnings": emphasis_warnings[:25],
+        "visual_coverage": {
+            "content_slides": content_slide_count,
+            "slides_with_picture": slides_with_picture,
+            "slides_with_table": slides_with_table,
+            "picture_coverage_pct": picture_coverage_pct,
+            "max_consecutive_text_only": max_text_only_streak,
+        },
+        "low_visual_warnings": low_visual_warnings,
         "image_issues": image_issues,
         "floating_bg_warnings": floating_bg_warnings,
         "obscure_abbrev_warnings_count": len(abbrev_warnings),
@@ -457,6 +512,15 @@ def main() -> int:
         print(f"Advisory body-emphasis hints (>=60 chars, 0 bold runs) ({res['emphasis_warnings_count']}):")
         for ew in res["emphasis_warnings"][:15]:
             print(f"  [EMPHASIS] {ew['location']} ({ew['chars']} chars) | {ew['snippet']}")
+
+    vc = res["visual_coverage"]
+    print(
+        f"Visual coverage: {vc['slides_with_picture']}/{vc['content_slides']} content slides with figures "
+        f"({vc['picture_coverage_pct']}%) | tables: {vc['slides_with_table']} | "
+        f"max text-only streak: {vc['max_consecutive_text_only']}"
+    )
+    for lv in res["low_visual_warnings"]:
+        print(f"  [LOW-VISUAL] {lv}")
 
     if res["image_issues"]:
         print(f"Image issues ({len(res['image_issues'])}):")
