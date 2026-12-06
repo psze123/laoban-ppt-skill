@@ -35,6 +35,7 @@ description: >-
 | **协同模式** | **默认 Antigravity（统筹/终审/精修）× Codex（检索/编码生成）** | 环境无 Codex 或用户显式关闭时单 Agent 闭环 |
 | **页数与母版档位** | **按汇报时长动态定页与选母版**（经验节奏 `1–1.5 分钟/正文页`）：<br>• **短汇报（<15 min，约 6–15 页）**：纯白极致减法（`THEME_WHITE`，无提纲、无扉页、无眉题）；<br>• **中长专题讲座（≥15 min，约 16–38 页）**：**传统医学大会母版**（`THEME_CONFERENCE_CLASSIC`：1 页极简细线`汇报提纲` + 左深蓝右白章节扉页 + 右上角单列当前章节 `13–14 pt` + 深海蓝实色白字表头三线表 + 深海蓝/暗绛红双色页眉线） | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
 | **有自定义模板** | 提取母版底图，对复杂/深色底做中央阅读区柔化降噪并锁入 `<p:bg>`；默认 **方案 A（纯白冷银 `#FFFFFF`/`#DCE4EE` + 柔玫瑰警示 `#F2A7AD` + 透明三线表）** | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
+| **页眉与页码** | **全档位默认不生成右下角页码**（避免与底部文献页脚冲突）；短汇报（<15 min）同时不生成左上角小眉题（Kicker）；专题讲座（≥15 min）仅在右上角单列当前章节名（`13–14 pt`） | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
 | **封面与末页** | 封面居中大号主标题（专题讲座可附极简副标题或章节导览，严禁占位符与花哨卡片）；末页标题 `核心要点`，3 条结论垂直居中（无底部文献墙、无客套致谢） | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
 | **正文重点加粗** | **默认必选**：每条 ≥15 字正文要点须用 `**核心词/临界值/关键结论**` 标出 **1–2 处句内锚点**（白底自动加深为主色，单句加粗 ≤35%，严禁“四字标签+冒号”AI 排比）；并发症/警示阈值可用 `!!警示!!` 暗绛红加粗 | [clinical-copywriting.md](./references/clinical-copywriting.md) |
 | **图件与图表策略** | **期刊原图优先 + 小数据转原生表格**：**严禁**用 `matplotlib` 手写医学解剖/手术入路/骨道简笔画；2–4 组数据对比柱状图一律转 PowerPoint 原生实色表头表格；`matplotlib` 仅限无原图且维度高的连续统计图（如 KM 曲线、多时间点轨迹） | [visual-de-ai-spec.md](./references/visual-de-ai-spec.md) |
